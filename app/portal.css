@@ -1,0 +1,349 @@
+.account {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.account .block-panel {
+  width: min(410px, 100%);
+  padding: 28px;
+}
+.account form,
+.block-panel,
+.submission fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.account a,
+.original a,
+.viewer summary,
+.block-panel summary {
+  color: var(--primary);
+  font-weight: 580;
+  font-size: 13px;
+  cursor: pointer;
+}
+.account a {
+  text-align: center;
+}
+.demo-bar {
+  background: #eaf0ff;
+  padding: 7px 14px;
+  color: #2a478d;
+  font-size: 12px;
+  text-align: center;
+}
+.block-panel {
+  padding: 22px;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.block-panel h1 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+.block-panel h2 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.block-panel h3 {
+  font-size: 16px;
+  font-weight: 620;
+}
+.spread,
+.inline-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.spread {
+  justify-content: space-between;
+}
+.subtle {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.submission {
+  max-width: 980px;
+  margin: auto;
+}
+.submission > button {
+  margin-bottom: 10px;
+}
+.field-grid,
+.team-grid,
+.attachment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.team-grid,
+.personal-claim {
+  margin-bottom: 16px;
+}
+.attachment-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.attached,
+.member {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.attached {
+  display: grid;
+  gap: 15px;
+}
+.block-panel label,
+.evidence label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #526079;
+  font-weight: 570;
+  min-width: 0;
+}
+.block-panel :is(input:not([type="checkbox"], [type="file"]), textarea, select),
+.viewer select {
+  min-height: 38px;
+  min-width: 0;
+  width: 100%;
+  border-radius: 7px;
+  background: white;
+  border: 1px solid #d8dfeb;
+  padding: 7px 10px;
+  font-size: 14px;
+  font-weight: 440;
+  color: var(--foreground);
+}
+.block-panel .inline-actions input {
+  flex: 1;
+}
+.block-panel .member select {
+  width: auto;
+}
+.block-panel .confirmation {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.confirmation input {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.block-panel .file-drop {
+  cursor: pointer;
+  position: relative;
+  border: 1px dashed #9cb1ef;
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  border-radius: 9px;
+  background: #f7f9ff;
+  color: #2854cf;
+  padding: 24px;
+  font-size: 14px;
+}
+.file-drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.file-drop:focus-within {
+  outline: 2px solid var(--primary);
+}
+.analysis-summary,
+.request-box {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px;
+  background: #fff7e6;
+  color: #7a4b08;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.analysis-summary p,
+.claim-history-entry,
+.original {
+  overflow-wrap: anywhere;
+}
+.original {
+  text-align: center;
+  background: #f4f6fa;
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: 8px;
+  margin: 6px 0 10px;
+}
+.original a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  word-break: break-all;
+  margin-bottom: 8px;
+}
+.original img,
+.original iframe {
+  display: block;
+  width: 100%;
+  max-height: 370px;
+  object-fit: contain;
+  margin: auto;
+  border: 0;
+}
+.original iframe {
+  height: 340px;
+}
+.evidence {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.evidence h4,
+.evidence b {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.evidence small {
+  font-size: 11px;
+}
+.item-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0;
+}
+.item-row label:first-child {
+  grid-column: 1/-1;
+}
+.viewer,
+.review-grid > section,
+.evidence,
+.attached,
+.original,
+.submission fieldset {
+  min-width: 0;
+}
+.viewer select {
+  margin-bottom: 5px;
+}
+.viewer .field-grid {
+  gap: 8px;
+}
+.viewer details,
+.comparison-actions {
+  margin-top: 10px;
+}
+.error-banner {
+  position: sticky;
+  bottom: 6px;
+  z-index: 10;
+  background: #fff2f2;
+  border: 1px solid #efc4c4;
+  color: #9a2738;
+  padding: 12px 16px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.review-grid .receipt-surface {
+  padding: 8px;
+}
+.review-grid .receipt-paper {
+  padding: 10px;
+}
+.reviewer > div {
+  max-width: 190px;
+  overflow: hidden;
+}
+.reviewer strong,
+.reviewer small {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.main-nav {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+.main-nav .selected::after {
+  bottom: 0;
+}
+@media (max-width: 1000px) {
+  .header-inner {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 11px;
+  }
+  .main-nav {
+    order: 3;
+    width: 100%;
+    height: 43px;
+    gap: 22px;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 700px) {
+  .attachment-grid,
+  .team-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .block-panel {
+    padding: 14px;
+    gap: 12px;
+  }
+  .block-panel :is(input:not([type="checkbox"], [type="file"]), textarea, select) {
+    font-size: 16px;
+  }
+  .main-nav {
+    gap: 16px;
+  }
+  .main-nav button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .reviewer > div {
+    max-width: 95px;
+  }
+  .reviewer .button {
+    padding-inline: 3px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .reviewer {
+    gap: 5px;
+  }
+  .reviewer .avatar {
+    display: none;
+  }
+  .field-grid {
+    gap: 9px;
+  }
+  .submission .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .history-info {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 380px) {
+  .reviewer > div {
+    max-width: 73px;
+  }
+  .main-nav svg {
+    display: none;
+  }
+}
