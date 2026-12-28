@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ReceiptText } from "lucide-react";
 import { Button } from "./ui/button";
 import { Workspace } from "./workspace";
@@ -26,13 +26,19 @@ export function Account() {
   const [busy, setBusy] = useState(false);
   const [signup, setSignup] = useState(false);
   const [create, setCreate] = useState(false);
+  const latestRequest = useRef(0);
   async function load() {
-    setError("");
-    try {
-      setState(await send<SessionState>("load"));
-    } catch (err) {
-      setError((err as Error).message);
-    }
+    const request = ++latestRequest.current;
+    await send<SessionState>("load").then(
+      (result) => {
+        if (request !== latestRequest.current) return;
+        setState(result);
+        setError("");
+      },
+      (err: Error) => {
+        if (request === latestRequest.current) setError(err.message);
+      },
+    );
   }
   useEffect(() => {
     void load();
@@ -41,6 +47,7 @@ export function Account() {
   async function signout() {
     try {
       await send("signout");
+      latestRequest.current++;
       setState({ state: "guest" });
       setError("");
       setMessage("");

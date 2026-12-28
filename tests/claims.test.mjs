@@ -168,6 +168,24 @@ test("unreadable and malformed extraction responses are rejected", () => {
   assert.throws(() => parseExtraction("{}"));
   assert.throws(() => parseExtraction(JSON.stringify({ fields: blankReceipt() })));
 });
+
+test("uncertain and corrected receipt fields stay flagged, with nulls preserved", () => {
+  const doc = attachment("receipt", 500);
+  const fields = { ...doc.fields, merchant: null };
+  const response = {
+    fields,
+    confidence: Object.fromEntries(Object.keys(fields).map(key => [key, key === "merchant" ? 0 : 0.95])),
+    overall: 0.9, missing: ["merchant"], warnings: [], multiple_currencies: false,
+  };
+  doc.original = parseExtraction(JSON.stringify(response));
+  assert.equal(doc.original.fields.merchant, null);
+  const claim = submission("A", [doc]);
+  assert.match(validateClaim(claim, []).checks[1].explanation, /merchant was uncertain or corrected/);
+  doc.original.multiple_currencies = true;
+  assert.equal(validateClaim(claim, []).difference, null);
+  assert.throws(() => parseExtraction(JSON.stringify({ ...response, overall: 1.01 })));
+  assert.throws(() => parseExtraction(JSON.stringify({ ...response, approval: true })));
+});
 test("file signatures, extensions, size and MIME type must agree", () => {
   assert.equal(verifyMetadata({ name: "ticket.JPEG", size: 30, type: "image/jpeg" }), "jpeg");
   assert.throws(() => verifyMetadata({ name: "ticket.png", size: 30, type: "image/jpeg" }));

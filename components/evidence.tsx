@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { confidenceThreshold } from "@/lib/validation";
@@ -27,7 +28,7 @@ export function Original({ doc }: { doc: DocumentRecord }) {
       {doc.type === "application/pdf" ? (
         <iframe src={doc.url} title={doc.name} />
       ) : (
-        <img src={doc.url} alt={doc.name} />
+        <Image unoptimized width={800} height={1000} style={{ height: "auto" }} src={doc.url} alt={doc.name} />
       )}
     </div>
   );

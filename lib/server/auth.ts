@@ -5,12 +5,11 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { InputError } from "./database";
 import { run } from "./commands";
+import { configured, publicKey as key, supabaseUrl as url } from "./config";
 
 export async function execute(command: string, body: Record<string, unknown>) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const secret = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new InputError("Supabase configuration is incomplete.");
+  if (!url || !key || !configured()) throw new InputError("Supabase configuration is incomplete.");
   const store = await cookies();
   const auth = createServerClient(url, key, {
     cookies: {
@@ -46,7 +45,7 @@ export async function execute(command: string, body: Record<string, unknown>) {
   const {
     data: { user },
   } = await auth.getUser();
-  if (!user) {
+  if (!user || user.is_anonymous || !user.email) {
     if (command === "load") return { state: "guest" };
     throw new InputError("Sign in to continue.");
   }

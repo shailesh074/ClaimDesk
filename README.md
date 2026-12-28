@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). With no project settings, the home page opens a sample workspace. The [demo](http://localhost:3000/demo) is always available. It includes eight fictional claims, local review history and a manual submission workflow. New demo submissions and files last until refresh. Reset demo data clears sample decisions and in-memory submissions.
+Open [localhost:3000](http://localhost:3000). Missing configuration opens the sample workspace in development and a setup notice in production. The [demo](http://localhost:3000/demo) is always available. It includes eight fictional claims, local review history and a manual submission workflow. New demo submissions and files last until refresh. Reset demo data clears sample decisions and in-memory submissions.
 
 ## Connect an organization
 
@@ -20,14 +20,15 @@ Copy `.env.example` to `.env.local`. For the existing ClaimDesk Supabase project
 | Variable | Where it belongs |
 | --- | --- |
 | NEXT_PUBLIC_SUPABASE_URL | Next.js project URL |
-| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Next.js publishable key |
+| NEXT_PUBLIC_SUPABASE_ANON_KEY | Next.js public client key. Use the Supabase publishable key or the legacy anon key. |
+| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Alternative public key variable. This takes precedence if both are set. |
 | GOOGLE_AI_API_KEY | Supabase Edge Function secret for live analysis |
 | GOOGLE_AI_MODEL | Optional Edge Function secret, defaults to gemini-3.1-flash-lite |
 | SUPABASE_SECRET_KEY | Optional Next.js server credential for running the same operations directly in Next.js. In this mode set the Google variables in Next.js as well. |
 
 For a **fresh Supabase project**, inspect existing tables and buckets before applying the SQL in `supabase/migrations` to an empty project. The migration creates profiles, organizations, memberships, claims, documents, an append-only event history and the private receipt bucket. Run `npm run build:edge` to generate `supabase/functions/claimdesk/index.js`. Deploy this entry point as the authenticated function named `claimdesk` using the Supabase dashboard. Rebuild and redeploy it when changing the shared server operations or validation rules. The server validates the caller with Supabase Auth and scopes data to their organization. Direct browser access to application tables is revoked. The browser uploads originals to signed, unique paths. Previews use temporary signed URLs.
 
-Configure Supabase Auth email/password sign-in and the project Site URL for confirmation emails. For Vercel use the Next.js preset and configure the same Next.js environment variables. The app sends the receipt directly to private Storage, avoiding a large upload through the Next.js server.
+For Vercel, import the repository root with the Next.js preset. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` before building. The connected Edge Function handles privileged operations. Set `GOOGLE_AI_API_KEY` in Supabase Edge Function secrets to enable receipt analysis. Configure the deployed URL under Supabase Auth → URL Configuration → Site URL for confirmation emails. The app sends the receipt directly to private Storage, avoiding a large upload through the Next.js server.
 
 ## Workflow
 

@@ -20,7 +20,8 @@ export async function extractReceipt(bytes: Uint8Array, mime: string) {
   const model = process.env.GOOGLE_AI_MODEL || "gemini-3.1-flash-lite";
   const ai = new GoogleGenAI({ apiKey });
   const data = Buffer.from(bytes).toString("base64");
-  const { $schema, ...schema } = z.toJSONSchema(extractionSchema);
+  const schema = z.toJSONSchema(extractionSchema);
+  delete schema.$schema;
   const response = await ai.interactions.create(
     {
       model,

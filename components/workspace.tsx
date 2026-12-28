@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   AlertCircle,
   ArrowDownUp,
@@ -26,11 +26,11 @@ import { claims as sampleClaims } from "@/lib/sample-data";
 import type { Portal, Send } from "@/lib/portal";
 import { Personal, Admin } from "./team";
 import type { DocumentRecord } from "@/lib/document";
-import { date, dateTime, money } from "@/lib/format";
+import { dateTime, money } from "@/lib/format";
 import { reviewStatus, reviewStatuses, saveDecision } from "@/lib/review";
-import { readHistory, storageKey, writeHistory } from "@/lib/storage";
+import { readHistory, subscribeHistory, historySnapshot, writeHistory } from "@/lib/storage";
 import { validateClaim } from "@/lib/validation";
-import type { Decision, ReviewAction } from "@/lib/types";
+import type { ReviewAction } from "@/lib/types";
 
 const validationStatuses = [
   "Clean",
@@ -47,9 +47,9 @@ const sorts = [
   ["date-old", "Submitted: oldest"],
 ];
 
-function loadHistory() {
+function loadHistory(raw: string | null) {
   try {
-    return { entries: readHistory(), error: "" };
+    return { entries: readHistory(raw), error: "" };
   } catch {
     return {
       entries: [],
@@ -75,15 +75,13 @@ export function Workspace({
 }) {
   const demo = !!localUpload;
   const { me } = portal;
-  const claims = demo ? [...portal.claims, ...sampleClaims] : portal.claims;
+  const claims = useMemo(() => demo ? [...portal.claims, ...sampleClaims] : portal.claims, [demo,portal.claims]);
   const categories = [...new Set([...portal.categories, ...claims.map((c) => c.category)])].sort();
-  const [{ entries: localEntries, error: storageError }, setHistory] = useState<{
-    entries: Decision[];
-    error: string;
-  }>({ entries: [], error: "" });
-  const entries = demo
+  const raw = useSyncExternalStore(subscribeHistory, demo ? historySnapshot : () => null, () => null);
+  const { entries: localEntries, error: storageError } = useMemo(() => loadHistory(raw), [raw]);
+  const entries = useMemo(() => demo
     ? [...portal.entries, ...localEntries].sort((a, b) => b.timestamp.localeCompare(a.timestamp))
-    : portal.entries.filter((entry) => entry.claimId);
+    : portal.entries.filter((entry) => entry.claimId), [demo,portal.entries,localEntries]);
   const [view, setView] = useState<"claims" | "history" | "personal" | "admin">(
     me.role === "claimant" ? "personal" : "claims",
   );
@@ -97,16 +95,6 @@ export function Workspace({
   const [notice, setNotice] = useState("");
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const workspaceHeading = useRef<HTMLHeadingElement | null>(null);
-
-  useEffect(() => {
-    if (!demo) return;
-    setHistory(loadHistory());
-    const sync = (event: StorageEvent) => {
-      if (event.key === storageKey || event.key === null) setHistory(loadHistory());
-    };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, [demo]);
 
   useEffect(() => {
     if (!notice) return;
@@ -215,7 +203,6 @@ export function Workspace({
         matchId,
       );
       writeHistory(next);
-      setHistory({ entries: next, error: "" });
       setNotice(`${active.claim.id} · ${action === "Approve Claim" ? "Claim approved" : "Decision saved"}`);
     } catch (error) {
       return error instanceof Error ? error.message : "The decision could not be saved.";
@@ -226,7 +213,6 @@ export function Workspace({
     try {
       writeHistory([]);
       resetDemo?.();
-      setHistory({ entries: [], error: "" });
       clearFilters();
       setResetOpen(false);
       setNotice("Demo data restored");

@@ -147,15 +147,16 @@ export function validateClaim(
     const prefix = `Receipt ${i + 1}`;
     const { fields, original } = doc;
     if (!doc.verified) issues.push(`${prefix} needs confirmation`);
-    if (hashes.has(doc.hash)) issues.push(`${prefix} repeats an attachment`);
-    hashes.add(doc.hash);
+    if (doc.hash && hashes.has(doc.hash)) issues.push(`${prefix} repeats an attachment`);
+    if (doc.hash) hashes.add(doc.hash);
     if (fields.merchant && merchantKey(fields.merchant) !== merchantKey(claim.merchant))
       issues.push(`${prefix} merchant differs from claim`);
     if (fields.transaction_date && fields.transaction_date !== claim.expenseDate)
       issues.push(`${prefix} date differs from claim`);
     for (const key of ["merchant", "transaction_date", "total", "currency"] as const) {
       const name = key === "transaction_date" ? "date" : key;
-      if (fields[key] === null) issues.push(`${prefix} missing ${name}`);
+      const missing = key === "total" ? !hasAmount(fields.total) : !normalize(fields[key]);
+      if (missing) issues.push(`${prefix} missing ${name}`);
       else if (
         original &&
         (original.confidence[key] < confidenceThreshold || original.fields[key] !== fields[key])

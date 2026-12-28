@@ -153,10 +153,13 @@ async function change(ctx: Context, command: string, body: Payload) {
   let op: string;
   let payload: Payload;
   if (command === "submit") {
-    const { id, response, confirmed, ...details } = submit.parse(body);
+    const { id, response, ...details } = submit.parse(body);
     if (id && !response) throw new InputError("Please respond to the reviewer.");
     if (new Set(details.documents.map((doc) => doc.id)).size !== details.documents.length)
       throw new InputError("Duplicate document reference.");
+    const files = await Promise.all(details.documents.map(doc => download(ctx, doc.id, true)));
+    if (new Set(files.map(file => file.sha256)).size !== files.length)
+      throw new InputError("The same receipt file is attached more than once.");
     op = "Submit";
     payload = { id, note: response, details };
   } else if (command === "review" && role !== "claimant") {
